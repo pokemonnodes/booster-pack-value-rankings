@@ -1,0 +1,20 @@
+name = "booster-pack-value-rankings"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "1e6475a665814538bd78dafb14646d49"
+
+[triggers]
+crons = ["*/2 * * * *"]
+
+[observability]
+enabled = true
+
+# Service binding to the price tracker Worker: a Worker cannot fetch a
+# same-account Worker over workers.dev (error 1042).
+[[services]]
+binding = "TRACKER"
+service = "pokemon-price-tracker"

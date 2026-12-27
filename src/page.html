@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booster Pack Value Rankings — Pokémon pack EV &amp; ROI</title>
+<meta name="description" content="Every Pokémon booster pack ranked by current market price, estimated expected value (EV) inside, return on investment, and biggest hits. Prices refresh daily.">
+<meta property="og:title" content="Booster Pack Value Rankings">
+<meta property="og:description" content="Every Pokémon booster pack ranked by price, estimated EV, ROI and biggest hits. Updated daily.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='22' y='6' width='56' height='88' rx='8' fill='%23f5c518'/%3E%3Crect x='22' y='6' width='56' height='14' fill='%23c1272d'/%3E%3Crect x='22' y='80' width='56' height='14' fill='%232b50aa'/%3E%3Ccircle cx='50' cy='50' r='15' fill='%23fff'/%3E%3Ccircle cx='50' cy='50' r='7' fill='%23222'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f1e7; --panel:#fffdf8; --panel2:#f1eadd; --line:#ded2bd;
+  --text:#20241f; --muted:#6d6a5e; --accent:#14532d; --accent2:#1a7a4a;
+  --amber:#a96f14; --bad:#b3402e; --chip:#efe8d8; --radius:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 16px 120px}
+header{border-bottom:3px double var(--line);padding-bottom:16px}
+header h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(30px,5.5vw,46px);
+  margin:6px 0 6px;letter-spacing:-.01em;font-weight:700}
+header h1 .gold{color:var(--accent)}
+.sub{color:var(--muted);max-width:720px;margin:0 0 6px;font-size:17px}
+.meta{color:var(--muted);font-size:13px}
+.meta b{color:var(--text)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+.stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.stat .v{font-size:22px;font-weight:700;margin-top:2px}
+.stat .d{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.controls{position:sticky;top:0;z-index:20;background:rgba(246,241,231,.95);backdrop-filter:blur(8px);
+  padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:8px}
+input[type=search],select{background:var(--panel);color:var(--text);border:1px solid var(--line);
+  border-radius:10px;padding:10px 12px;font-size:15px;min-height:44px}
+input[type=search]{flex:1 1 180px}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{background:none;border:0;color:var(--muted);padding:10px 13px;font-size:14px;cursor:pointer;min-height:44px}
+.seg button.on{background:var(--accent);color:#fff;font-weight:700}
+.fees{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
+.fees input{accent-color:var(--accent);width:130px}
+.fees b{color:var(--text);min-width:38px}
+.count{color:var(--muted);font-size:13px;margin:14px 2px}
+.list{display:flex;flex-direction:column;gap:10px}
+.pack{display:grid;grid-template-columns:44px 96px 1fr auto;gap:16px;align-items:center;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 18px 14px 12px;cursor:pointer;text-align:left;width:100%;color:inherit;font:inherit}
+.pack:hover{border-color:#c4b28d}
+.rank{font-family:Georgia,serif;font-size:30px;font-weight:700;color:var(--accent);text-align:center}
+.pack img.art{width:96px;height:134px;object-fit:contain;border-radius:8px;background:#efe9db;
+  box-shadow:0 2px 8px rgba(60,50,20,.18)}
+.pname{font-family:Georgia,serif;font-weight:700;font-size:19px;line-height:1.25}
+.pmeta{color:var(--muted);font-size:13px;margin-top:2px}
+.ptop{color:var(--muted);font-size:14px;margin-top:6px;line-height:1.4}
+.ptop b{color:var(--text)}
+.nums{text-align:right;min-width:150px}
+.price{font-size:22px;font-weight:800}
+.evline{color:var(--muted);font-size:13.5px;margin-top:2px}
+.roipill{display:inline-block;margin-top:7px;padding:3px 12px;border-radius:999px;
+  font-weight:800;font-size:14px;border:1px solid var(--line);background:var(--chip);color:var(--muted)}
+.roipill.good{background:#e2f0e4;border-color:#b7d8bf;color:var(--accent)}
+.roipill.mid{background:#f7ecd2;border-color:#e3cf9e;color:var(--amber)}
+.roipill.low{background:#f6e3dd;border-color:#e2bcae;color:var(--bad)}
+.roi.good{color:var(--accent2)} .roi.mid{color:var(--amber)} .roi.low{color:var(--bad)}
+.bar{height:5px;background:#e8dfca;border-radius:3px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent2);border-radius:3px}
+.cmpbtn{margin-top:9px;background:var(--panel);color:var(--text);border:1px solid var(--line);
+  border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;min-height:36px}
+.cmpbtn.on{background:var(--accent);color:#fff;font-weight:700;border-color:var(--accent)}
+.badge{display:inline-block;background:var(--chip);border:1px solid var(--line);color:var(--muted);
+  border-radius:999px;padding:1px 8px;font-size:11px;margin-left:6px;vertical-align:2px;font-family:inherit}
+.badge.warn{color:var(--amber);border-color:#e3cf9e}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 12px;cursor:pointer;text-align:center;color:inherit;font:inherit}
+.tile:hover{border-color:#c4b28d}
+.tile img{width:100%;height:240px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(60,50,20,.22))}
+.tile .pname{font-size:16px;margin-top:10px}
+.tile .price{font-size:17px;margin-top:4px}
+.empty{color:var(--muted);text-align:center;padding:40px 0}
+details.method{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-top:22px}
+details.method summary{cursor:pointer;font-weight:700}
+details.method p,details.method li{color:var(--muted);font-size:14px}
+footer{color:var(--muted);font-size:13px;margin-top:22px}
+.overlay{position:fixed;inset:0;background:rgba(43,38,24,.55);z-index:50;display:none;overflow-y:auto;padding:18px 10px}
+.overlay.open{display:block}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:880px;margin:0 auto;padding:22px}
+.sheet .close{float:right;background:var(--chip);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:8px 14px;cursor:pointer;font-size:15px;min-height:40px}
+.dhead{display:grid;grid-template-columns:190px 1fr;gap:22px;align-items:start}
+.dhead img{width:190px;height:266px;object-fit:contain;background:#efe9db;border-radius:12px;
+  box-shadow:0 4px 16px rgba(60,50,20,.2)}
+.dhead h2{font-family:Georgia,serif;margin:0 0 4px;font-size:30px;line-height:1.2}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.kv .stat .v{font-size:19px}
+h3.sec{font-family:Georgia,serif;margin:24px 0 10px;font-size:19px}
+.hits{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:10px}
+.hit{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.hit img{width:100%;aspect-ratio:63/88;object-fit:contain;border-radius:6px;background:#efe9db}
+.hit .hn{font-size:12.5px;font-weight:600;margin-top:6px;line-height:1.3}
+.hit .hp{font-weight:800;margin-top:2px}
+.hit .hm{color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.note{color:var(--amber);font-size:13.5px}
+.tray{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:40;
+  background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 8px 8px 18px;
+  display:none;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(60,50,20,.25);max-width:94vw}
+.tray.open{display:flex}
+.tray .names{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44vw}
+.tray button{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer;min-height:42px}
+.tray button.ghost{background:none;color:var(--muted);padding:10px 6px}
+.cmpwrap{overflow-x:auto}
+.cmpwrap td img{width:84px;height:118px;object-fit:contain}
+@media(max-width:640px){
+  .pack{grid-template-columns:34px 76px 1fr auto;gap:11px;padding:12px 12px 12px 8px}
+  .pack img.art{width:76px;height:106px}
+  .rank{font-size:24px}
+  .pname{font-size:17px}
+  .nums{min-width:104px}
+  .price{font-size:18px}
+  .tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .tile img{height:190px}
+  .dhead{grid-template-columns:128px 1fr;gap:14px}
+  .dhead img{width:128px;height:179px}
+  .dhead h2{font-size:23px}
+  .sheet{padding:16px 14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Booster Pack <span class="gold">Value Rankings</span></h1>
+    <p class="sub">Every Pokémon booster pack, ranked by what it costs, what’s estimated to be inside (EV), and the return on investment if you rip it. Plus the biggest hits in each pack.</p>
+    <p class="meta" id="meta">Loading prices…</p>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="controls">
+    <div class="row">
+      <input type="search" id="q" placeholder="Search packs or sets…" aria-label="Search packs">
+      <select id="era" aria-label="Era filter"><option value="">All eras</option></select>
+      <select id="maxprice" aria-label="Max pack price">
+        <option value="">Any price</option>
+        <option value="10">Packs ≤ $10</option>
+        <option value="25">Packs ≤ $25</option>
+        <option value="50">Packs ≤ $50</option>
+        <option value="100">Packs ≤ $100</option>
+        <option value="250">Packs ≤ $250</option>
+      </select>
+    </div>
+    <div class="row">
+      <div class="seg" id="sort" role="group" aria-label="Sort rankings">
+        <button data-sort="roi" class="on">Best ROI</button>
+        <button data-sort="price">Pack value</button>
+        <button data-sort="ev">EV inside</button>
+        <button data-sort="chase10">Chase value</button>
+      </div>
+      <div class="seg" id="view" role="group" aria-label="View">
+        <button data-view="list" class="on">Rankings</button>
+        <button data-view="tiles">Browse</button>
+      </div>
+      <label class="fees">Selling fees <input type="range" id="fees" min="0" max="30" step="1" value="13"> <b id="feesv">13%</b></label>
+    </div>
+  </div>
+
+  <p class="count" id="count"></p>
+  <main id="main"><p class="empty">Loading packs…</p></main>
+
+  <details class="method" id="method">
+    <summary>How EV works — read this before ripping</summary>
+    <div id="methodbody"></div>
+  </details>
+
+  <footer>
+    Prices: TCGplayer market prices via the <a href="https://pokemon-price-tracker.puzzled-diver.workers.dev">Pokémon price tracker</a> (tcgcsv feed), refreshed daily.
+    EV is an estimate from era pull-rate assumptions, not a guarantee. Not financial advice. Pokémon is a trademark of Nintendo / Creatures Inc. / GAME FREAK inc.; this is a fan-made tool.
+  </footer>
+</div>
+
+<div class="tray" id="tray">
+  <span class="names" id="traynames"></span>
+  <button id="comparego">Compare</button>
+  <button class="ghost" id="compareclear">Clear</button>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>v==null?"—":"$"+Number(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const img=id=>`https://tcgplayer-cdn.tcgplayer.com/product/${id}_400w.jpg`;
+let DATA=null, sortKey="roi", view="list";
+const compare=new Set();
+
+const roiClass=r=>r==null?"":r>=0.6?"good":r>=0.4?"mid":"low";
+const fees=()=>Number($("#fees").value)/100;
+const netRoi=p=>(p.ev==null||!p.price)?null:(p.ev*(1-fees()))/p.price;
+
+function filtered(){
+  const q=$("#q").value.trim().toLowerCase(), era=$("#era").value, max=$("#maxprice").value;
+  let list=DATA.packs.filter(p=>
+    (!q||p.setName.toLowerCase().includes(q)||p.packName.toLowerCase().includes(q)||(p.topHitName||"").toLowerCase().includes(q))&&
+    (!era||p.era===era)&&
+    (!max||(p.price!=null&&p.price<=Number(max))));
+  const key={roi:p=>p.roi??-1,price:p=>p.price??-1,ev:p=>p.ev??-1,chase10:p=>p.chase10??-1}[sortKey];
+  return list.sort((a,b)=>key(b)-key(a));
+}
+
+function badges(p){
+  let b="";
+  if(p.confidence==="Low")b+=`<span class="badge warn">low-confidence EV</span>`;
+  if(p.thin)b+=`<span class="badge warn">thin market</span>`;
+  if(p.ev==null)b+=`<span class="badge">no EV yet</span>`;
+  return b;
+}
+
+function render(){
+  const list=filtered();
+  $("#count").textContent=`${list.length} of ${DATA.packs.length} packs · sorted by ${{roi:"ROI (EV ÷ pack price)",price:"pack market price",ev:"estimated EV inside",chase10:"top-10 chase value"}[sortKey]}`;
+  if(!list.length){$("#main").innerHTML=`<p class="empty">No packs match those filters.</p>`;return;}
+  if(view==="tiles"){
+    $("#main").innerHTML=`<div class="tiles">`+list.map(p=>`
+      <button class="tile" data-open="${esc(p.id)}">
+        <img loading="lazy" src="${img(p.productId)}" alt="${esc(p.packName)}">
+        <div class="pname">${esc(p.setName)}</div>
+        <div class="price">${money(p.price)}</div>
+        <div class="evline">EV ${money(p.ev)} inside</div><span class="roipill ${roiClass(p.roi)}">${p.roi==null?"—":p.roi.toFixed(2)+"× ROI"}</span>
+      </button>`).join("")+`</div>`;
+  }else{
+    $("#main").innerHTML=`<div class="list">`+list.map((p,i)=>`
+      <div class="pack" data-open="${esc(p.id)}" role="button" tabindex="0">
+        <div class="rank">${i+1}</div>
+        <img class="art" loading="lazy" src="${img(p.productId)}" alt="">
+        <div>
+          <div class="pname">${esc(p.setName)}${badges(p)}</div>
+          <div class="pmeta">${esc(p.eraLabel)}${p.pub?" · "+esc(p.pub.slice(0,4)):""}${p.boxPrice?" · box "+money(p.boxPrice):""}</div>
+          ${p.topHitName?`<div class="ptop">Top hit: <b>${esc(p.topHitName)}</b> ${money(p.topHitPrice)}${p.price?" ("+(p.topHitPrice/p.price).toFixed(1)+"× pack)":""}</div>`:""}
+        </div>
+        <div class="nums">
+          <div class="price">${money(p.price)}</div>
+          <div class="evline">EV ${money(p.ev)} inside</div><span class="roipill ${roiClass(p.roi)}">${p.roi==null?"— ROI":p.roi.toFixed(2)+"× ROI"}</span>
+          ${p.roi!=null?`<div class="bar"><i style="width:${Math.min(100,p.roi*100)}%"></i></div>`:""}
+          <button class="cmpbtn ${compare.has(p.id)?"on":""}" data-cmp="${esc(p.id)}">${compare.has(p.id)?"✓ Comparing":"+ Compare"}</button>
+        </div>
+      </div>`).join("")+`</div>`;
+  }
+  document.querySelectorAll("[data-open]").forEach(el=>{
+    el.addEventListener("click",e=>{if(e.target.closest("[data-cmp]"))return;openPack(el.dataset.open);});
+    el.addEventListener("keydown",e=>{if(e.key==="Enter")openPack(el.dataset.open);});
+  });
+  document.querySelectorAll("[data-cmp]").forEach(el=>el.addEventListener("click",e=>{
+    e.stopPropagation();toggleCompare(el.dataset.cmp);
+  }));
+}
+
+function toggleCompare(id){
+  if(compare.has(id))compare.delete(id);
+  else if(compare.size>=4){alert("Compare up to 4 packs at a time.");return;}
+  else compare.add(id);
+  renderTray();render();
+}
+function renderTray(){
+  const packs=[...compare].map(id=>DATA.packs.find(p=>p.id===id)).filter(Boolean);
+  $("#tray").classList.toggle("open",packs.length>0);
+  $("#traynames").textContent=packs.map(p=>p.setName).join(" vs ");
+  $("#comparego").disabled=packs.length<2;
+  $("#comparego").style.opacity=packs.length<2?.5:1;
+}
+
+function openSheet(html){
+  $("#sheet").innerHTML=`<button class="close" id="closebtn">✕ Close</button>`+html;
+  $("#overlay").classList.add("open");
+  document.body.style.overflow="hidden";
+  $("#closebtn").onclick=closeSheet;
+}
+function closeSheet(){
+  $("#overlay").classList.remove("open");
+  document.body.style.overflow="";
+  if(location.hash)history.replaceState(null,""," ");
+}
+$("#overlay").addEventListener("click",e=>{if(e.target.id==="overlay")closeSheet();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet();});
+
+function openPack(id){
+  const p=DATA.packs.find(x=>x.id===id); if(!p)return;
+  history.replaceState(null,"","#pack="+encodeURIComponent(id));
+  const nr=netRoi(p);
+  openSheet(`
+    <div class="dhead">
+      <img src="${img(p.productId)}" alt="${esc(p.packName)}">
+      <div>
+        <h2>${esc(p.setName)}${badges(p)}</h2>
+        <div class="pmeta">${esc(p.packName)} · ${esc(p.eraLabel)}${p.pub?" · released "+esc(p.pub):""}</div>
+        <div class="pmeta">${p.cardCount} tracked cards in the pool · EV confidence: ${esc(p.confidence)}</div>
+        ${p.notes.map(n=>`<p class="note">${esc(n)}</p>`).join("")}
+      </div>
+    </div>
+    <div class="kv">
+      <div class="stat"><div class="k">Pack price</div><div class="v">${money(p.price)}</div><div class="d">lowest ${money(p.lowest)}</div></div>
+      <div class="stat"><div class="k">Estimated EV</div><div class="v">${money(p.ev)}</div><div class="d">per pack, gross</div></div>
+      <div class="stat"><div class="k">ROI</div><div class="v roi ${roiClass(p.roi)}">${p.roi==null?"—":p.roi.toFixed(2)+"×"}</div><div class="d">net ${nr==null?"—":nr.toFixed(2)+"×"} after ${$("#fees").value}% fees</div></div>
+      <div class="stat"><div class="k">Break-even price</div><div class="v">${p.ev==null?"—":money(p.ev*(1-fees()))}</div><div class="d">at ${$("#fees").value}% fees</div></div>
+      <div class="stat"><div class="k">Booster box</div><div class="v">${money(p.boxPrice)}</div><div class="d">${p.boxPrice&&p.price?"≈"+(p.boxPrice/p.price).toFixed(1)+" packs by price":"no standard box"}</div></div>
+      <div class="stat"><div class="k">Top-10 chase</div><div class="v">${money(p.chase10)}</div><div class="d">sum of 10 biggest hits</div></div>
+    </div>
+    <h3 class="sec">Biggest hits</h3>
+    <div class="hits">${p.hits.map(h=>`
+      <div class="hit">
+        <img loading="lazy" src="${img(h.productId)}" alt="${esc(h.name)}">
+        <div class="hn">${esc(h.name)}${h.number?" · "+esc(h.number):""}</div>
+        <div class="hp">${money(h.price)}</div>
+        <div class="hm">${esc(h.rarity)} · ${esc(h.printing)}${p.price?" · "+(h.price/p.price).toFixed(1)+"× pack":""}${h.thin?" · thin":""}</div>
+      </div>`).join("")||`<p class="empty">No tracked cards yet for this set.</p>`}</div>
+    ${p.tiers.length?`<h3 class="sec">EV breakdown by rarity tier</h3>
+    <div class="cmpwrap"><table>
+      <tr><th>Tier</th><th>Cards</th><th>Pull rate / pack</th><th>Mean price</th><th>Median</th><th>EV contribution</th></tr>
+      ${p.tiers.map(t=>`<tr><td>${esc(t.tier)}</td><td>${t.count||"—"}</td><td>${t.probPerPack>=1?"guaranteed":"1 in "+Math.round(1/t.probPerPack)}</td><td>${money(t.mean)}</td><td>${money(t.median)}</td><td>${money(t.contribution)}</td></tr>`).join("")}
+    </table></div>`:""}
+    ${p.variants.length>1?`<h3 class="sec">Pack variants</h3>
+    <div class="cmpwrap"><table>
+      <tr><th>Variant</th><th>Market</th><th>Lowest</th></tr>
+      ${p.variants.map(v=>`<tr><td>${esc(v.name)}</td><td>${money(v.price)}</td><td>${money(v.lowest)}</td></tr>`).join("")}
+    </table></div>`:""}
+    <p class="meta" style="margin-top:16px">Prices dated ${esc(DATA.priceDate)} · TCGplayer market prices · EV is an estimate — see “How EV works”.</p>
+  `);
+}
+
+function openCompare(){
+  const packs=[...compare].map(id=>DATA.packs.find(p=>p.id===id)).filter(Boolean);
+  if(packs.length<2)return;
+  const row=(label,f)=>`<tr><td>${label}</td>${packs.map(p=>`<td>${f(p)}</td>`).join("")}</tr>`;
+  openSheet(`
+    <h2 style="margin-top:0">Pack comparison</h2>
+    <div class="cmpwrap"><table>
+      <tr><th></th>${packs.map(p=>`<td><img src="${img(p.productId)}" alt=""><div class="pname" style="font-size:14px">${esc(p.setName)}</div></td>`).join("")}</tr>
+      ${row("Pack price",p=>money(p.price))}
+      ${row("Lowest listing",p=>money(p.lowest))}
+      ${row("Estimated EV",p=>money(p.ev))}
+      ${row("ROI",p=>p.roi==null?"—":p.roi.toFixed(2)+"×")}
+      ${row(`Net ROI (${$("#fees").value}% fees)`,p=>{const n=netRoi(p);return n==null?"—":n.toFixed(2)+"×";})}
+      ${row("Break-even price",p=>p.ev==null?"—":money(p.ev*(1-fees())))}
+      ${row("Booster box",p=>money(p.boxPrice))}
+      ${row("Top-10 chase value",p=>money(p.chase10))}
+      ${row("Top hit",p=>p.topHitName?`${esc(p.topHitName)}<br>${money(p.topHitPrice)}`:"—")}
+      ${row("Era / confidence",p=>`${esc(p.eraLabel)}<br>${esc(p.confidence)}`)}
+    </table></div>
+    <p class="meta" style="margin-top:14px">Prices dated ${esc(DATA.priceDate)}. EV is an estimate from era pull-rate assumptions.</p>
+  `);
+}
+$("#comparego").onclick=openCompare;
+$("#compareclear").onclick=()=>{compare.clear();renderTray();render();};
+
+$("#sort").addEventListener("click",e=>{
+  const b=e.target.closest("[data-sort]"); if(!b)return;
+  sortKey=b.dataset.sort;
+  document.querySelectorAll("#sort button").forEach(x=>x.classList.toggle("on",x===b));
+  render();
+});
+$("#view").addEventListener("click",e=>{
+  const b=e.target.closest("[data-view]"); if(!b)return;
+  view=b.dataset.view;
+  document.querySelectorAll("#view button").forEach(x=>x.classList.toggle("on",x===b));
+  render();
+});
+["q","era","maxprice"].forEach(id=>$("#"+id).addEventListener("input",render));
+$("#fees").addEventListener("input",()=>{$("#feesv").textContent=$("#fees").value+"%";});
+
+async function load(){
+  try{
+    const res=await fetch("/api/packs.json");
+    if(!res.ok)throw new Error(res.status);
+    DATA=await res.json();
+  }catch(e){
+    $("#main").innerHTML=`<p class="empty">Prices are still warming up — refresh in a minute.</p>`;
+    $("#meta").textContent="Warming up…";
+    setTimeout(load,20000);
+    return;
+  }
+  const eras=[...new Map(DATA.packs.map(p=>[p.era,p.eraLabel])).entries()];
+  $("#era").innerHTML=`<option value="">All eras</option>`+eras.map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join("");
+  const ranked=DATA.packs.filter(p=>p.roi!=null).sort((a,b)=>b.roi-a.roi);
+  const best=ranked[0], priciest=[...DATA.packs].filter(p=>p.price).sort((a,b)=>b.price-a.price)[0];
+  const chase=[...DATA.packs].sort((a,b)=>b.chase10-a.chase10)[0];
+  $("#meta").innerHTML=`Prices dated <b>${esc(DATA.priceDate)}</b> · ${DATA.packs.length} packs tracked · refreshed daily after the tracker update`;
+  $("#stats").innerHTML=`
+    <div class="stat"><div class="k">Best ROI</div><div class="v">${best?best.roi.toFixed(2)+"×":"—"}</div><div class="d">${best?esc(best.setName):""}</div></div>
+    <div class="stat"><div class="k">Packs tracked</div><div class="v">${DATA.packs.length}</div><div class="d">vintage to Mega era</div></div>
+    <div class="stat"><div class="k">Priciest pack</div><div class="v">${money(priciest?.price)}</div><div class="d">${esc(priciest?.setName||"")}</div></div>
+    <div class="stat"><div class="k">Biggest chase pool</div><div class="v">${money(chase?.chase10)}</div><div class="d">${esc(chase?.setName||"")} top 10</div></div>`;
+  if(DATA.methodology){
+    $("#methodbody").innerHTML=`<p>${esc(DATA.methodology.summary)}</p><ul>${DATA.methodology.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`;
+  }
+  render();
+  const m=location.hash.match(/#pack=(.+)/);
+  if(m)openPack(decodeURIComponent(m[1]));
+}
+load();
+</script>
+</body>
+</html>
