@@ -9,7 +9,12 @@
 <meta name="theme-color" content="#2a75bb">
 <meta property="og:description" content="Every Pokémon booster pack ranked by price, estimated EV, ROI and biggest hits. Updated daily.">
 <meta property="og:type" content="website">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://booster-pack-value-rankings.puzzled-diver.workers.dev/assets/boosterchart-banner-v1.webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="450">
+<meta property="og:image:alt" content="BoosterChart — Pokémon booster pack EV &amp; ROI rankings">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://booster-pack-value-rankings.puzzled-diver.workers.dev/assets/boosterchart-banner-v1.webp">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23fff'/%3E%3Cpath d='M4 50a46 46 0 0 1 92 0z' fill='%23e3350d'/%3E%3Crect x='4' y='44' width='92' height='12' fill='%231b2a4a'/%3E%3Ccircle cx='50' cy='50' r='15' fill='%23fff' stroke='%231b2a4a' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='46' fill='none' stroke='%231b2a4a' stroke-width='5'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -25,12 +30,9 @@ body{margin:0;background:var(--bg);color:var(--text);
 a{color:var(--accent)}
 .wrap{max-width:1120px;margin:0 auto;padding:28px 16px 120px}
 header{border-bottom:4px solid var(--accent);padding-bottom:16px}
-header h1{font-size:clamp(38px,8vw,58px);margin:4px 0 6px;letter-spacing:-.02em;
-  font-weight:900;color:var(--text);line-height:1.05}
-header h1 .chart{color:var(--accent)}
-.ball{display:inline-block;width:.74em;height:.74em;vertical-align:-.06em;margin:0 .015em}
-.eyebrow{display:inline-block;background:var(--yellow);color:var(--text);font-weight:800;
-  font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:999px}
+header h1{margin:0 0 14px;line-height:0}
+.banner{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--line);
+  box-shadow:0 6px 24px rgba(27,42,74,.14);background:#fff8ec}
 .sub{color:var(--muted);max-width:720px;margin:0 0 6px;font-size:17px}
 .meta{color:var(--muted);font-size:13px}
 .meta b{color:var(--text)}
@@ -148,8 +150,7 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
 <body>
 <div class="wrap">
   <header>
-    <span class="eyebrow">Pokémon pack EV &amp; ROI</span>
-    <h1 aria-label="BoosterChart">B<svg class="ball" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff"/><path d="M4 50a46 46 0 0 1 92 0z" fill="#e3350d"/><rect x="4" y="43" width="92" height="14" fill="#1b2a4a"/><circle cx="50" cy="50" r="16" fill="#fff" stroke="#1b2a4a" stroke-width="8"/><circle cx="50" cy="50" r="46" fill="none" stroke="#1b2a4a" stroke-width="5"/></svg><svg class="ball" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff"/><path d="M4 50a46 46 0 0 1 92 0z" fill="#e3350d"/><rect x="4" y="43" width="92" height="14" fill="#1b2a4a"/><circle cx="50" cy="50" r="16" fill="#fff" stroke="#1b2a4a" stroke-width="8"/><circle cx="50" cy="50" r="46" fill="none" stroke="#1b2a4a" stroke-width="5"/></svg>ster<span class="chart">Chart</span></h1>
+    <h1><img class="banner" src="/assets/boosterchart-banner-v1.webp" width="1200" height="450" alt="BoosterChart — Pokémon booster pack EV &amp; ROI rankings"></h1>
     <p class="sub">Every Pokémon booster pack, ranked by what it costs, what’s estimated to be inside (EV), and the return on investment if you rip it. Plus the biggest hits in each pack.</p>
     <p class="meta" id="meta">Loading prices…</p>
   </header>

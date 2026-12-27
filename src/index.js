@@ -6,6 +6,7 @@
 // free-tier subrequest/CPU limits. Visitors always get the last complete
 // payload while a rebuild is in flight.
 import { PAGE } from "./page.js";
+import { BANNER_B64 } from "./banner.js";
 import { packsForSet, SUBSETS, METHODOLOGY } from "./logic.js";
 
 const TRACKER = "https://pokemon-price-tracker.puzzled-diver.workers.dev";
@@ -117,6 +118,16 @@ const json = (obj, status = 200, cache = "public, max-age=300, stale-while-reval
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": cache },
   });
 
+// Banner image, decoded once per isolate from the embedded base64.
+let bannerBytes = null;
+function banner() {
+  if (!bannerBytes) {
+    const bin = atob(BANNER_B64);
+    bannerBytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bannerBytes[i] = bin.charCodeAt(i);
+  }
+  return bannerBytes;
+}
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -125,6 +136,14 @@ export default {
         headers: {
           "content-type": "text/html; charset=utf-8",
           "cache-control": "public, max-age=300, stale-while-revalidate=3600",
+        },
+      });
+    }
+    if (url.pathname === "/assets/boosterchart-banner-v1.webp") {
+      return new Response(banner(), {
+        headers: {
+          "content-type": "image/webp",
+          "cache-control": "public, max-age=31536000, immutable",
         },
       });
     }

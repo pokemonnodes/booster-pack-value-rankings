@@ -33,6 +33,9 @@ that's the honest answer, and the site says so.
 - `src/index.js` — Worker: page, `/api/packs.json`, `/api/status`, cron refresh.
 - `src/logic.js` — pack identification + EV model (shared by Worker and tests).
 - `src/page.html` — the page; `src/page.js` is generated from it for the Worker.
+- `assets/boosterchart-banner.webp` — header/share banner; `src/banner.js` is its
+  base64 embed (the Worker serves it at `/assets/boosterchart-banner-v1.webp`,
+  and the GitHub snapshot push is UTF-8-only so the binary itself isn't pushed).
 - `wrangler.toml` — Worker config (KV binding `CACHE`, cron, workers.dev).
 
 ## Redeploying
@@ -40,6 +43,6 @@ that's the honest answer, and the site says so.
 The KV namespace id in `wrangler.toml` must match the account's
 `booster-pack-value-rankings-cache` namespace. After editing `src/page.html`,
 regenerate `src/page.js` (wrap the HTML as a JSON string export), then deploy
-the three `src/*.js` modules as one Worker script named
+the four `src/*.js` modules as one Worker script named
 `booster-pack-value-rankings` with the `CACHE` KV binding and the `*/2`
 cron schedule.
