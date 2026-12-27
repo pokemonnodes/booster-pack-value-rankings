@@ -99,11 +99,13 @@ export const FACTS = {
 
 // Era/base-set names that also appear inside other set names: only match
 // when the set name ends with the key (optionally + " base set").
+const ALIASES = { "sm base set": "sun & moon", "ruby and sapphire": "ruby & sapphire", "diamond and pearl": "diamond & pearl" };
 const GATED = new Set(["sword & shield", "sun & moon", "scarlet & violet", "diamond & pearl", "mega evolution"]);
 const KEYS = Object.keys(FACTS).sort((a, b) => b.length - a.length); // longest first
 
 export function factsFor(setName) {
   const n = String(setName || "").toLowerCase().trim();
+  for (const [alias, key] of Object.entries(ALIASES)) if (n.includes(alias)) return FACTS[key];
   for (const key of KEYS) {
     if (GATED.has(key)) {
       if (n === key || n.endsWith(": " + key) || n.endsWith(key + " base set") || n.endsWith(": " + key + " base set")) return FACTS[key];

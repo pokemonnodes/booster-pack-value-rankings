@@ -160,6 +160,12 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
 .ebaybtn{display:inline-block;background:var(--red);color:#fff!important;border-radius:10px;
   padding:9px 16px;font-weight:800;font-size:14px;text-decoration:none;min-height:42px;line-height:24px}
 .ebaybtn.alt{background:var(--accent)}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 4px}
+.tabs button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:999px;
+  padding:8px 15px;cursor:pointer;font-size:14px;font-weight:700;min-height:42px}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tabpanel{display:none}
+.tabpanel.on{display:block}
 .ebayrow{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 2px}
 .way a.ebaylink{display:inline-block;margin-top:7px;font-size:12.5px;font-weight:700}
 .showall{margin-top:10px;background:var(--chip);border:1px solid var(--line);color:var(--text);
@@ -445,18 +451,13 @@ function openPack(id,opts={}){
       <div class="stat"><div class="k">Top-10 chase</div><div class="v">${money(p.chase10)}</div><div class="d">sum of 10 biggest hits</div></div>
     </div>
     <div class="ebayrow">${ebayLink("Pokemon "+p.packName+" sealed","boosterchart-pack","Find this pack on eBay")}</div>
-    <h3 class="sec">Booster info</h3>
-    <div class="kv">
-      ${p.pub?`<div class="stat"><div class="k">Release date</div><div class="v">${esc(p.pub)}</div><div class="d">${esc(p.abbr||"")}</div></div>`:""}
-      <div class="stat"><div class="k">Era</div><div class="v" style="font-size:16px">${esc(p.eraLabel)}</div><div class="d">EV confidence: ${esc(p.confidence)}</div></div>
-      <div class="stat"><div class="k">Tracked pool</div><div class="v">${p.cardCount}</div><div class="d">cards at $1+ in the data</div></div>
-      <div class="stat"><div class="k">Pack variants</div><div class="v">${p.variants.length}</div><div class="d">${esc(p.variants.map(v=>v.name.replace(/.*Booster Pack/,"Booster Pack")).join(" · "))}</div></div>
+    <div class="tabs" role="tablist">
+      <button data-tab="overview" class="on">Overview</button>
+      <button data-tab="info">Booster info</button>
+      <button data-tab="ways">Ways to find it</button>
+      <button data-tab="chart">Price chart</button>
     </div>
-    <ul class="facts">${facts.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
-    ${sealed.length?`<h3 class="sec">Ways to find this pack</h3>
-    <p class="meta">Sealed products from this set that contain packs, cheapest estimated cost per pack first. Pack counts are standard-product estimates; collection boxes vary, so no count is shown for those.</p>
-    <div class="ways" id="ways">${sealed.slice(0,12).map(wayHtml).join("")}</div>
-    ${sealed.length>12?`<button class="showall" id="waysall">Show all ${sealed.length} products</button>`:""}`:""}
+    <div class="tabpanel on" id="tab-overview">
     <h3 class="sec">Biggest hits</h3>
     <p class="meta">Tap a hit for its own page: price chart, printings, and pull context.</p>
     <div class="hits">${p.hits.map((h,hi)=>`
@@ -476,9 +477,56 @@ function openPack(id,opts={}){
       <tr><th>Variant</th><th>Market</th><th>Lowest</th></tr>
       ${p.variants.map(v=>`<tr><td>${esc(v.name)}</td><td>${money(v.price)}</td><td>${money(v.lowest)}</td></tr>`).join("")}
     </table></div>`:""}
+    </div>
+    <div class="tabpanel" id="tab-info">
+    <h3 class="sec">Booster info</h3>
+    <div class="kv">
+      ${p.pub?`<div class="stat"><div class="k">Release date</div><div class="v">${esc(p.pub)}</div><div class="d">${esc(p.abbr||"")}</div></div>`:""}
+      <div class="stat"><div class="k">Era</div><div class="v" style="font-size:16px">${esc(p.eraLabel)}</div><div class="d">EV confidence: ${esc(p.confidence)}</div></div>
+      <div class="stat"><div class="k">Tracked pool</div><div class="v">${p.cardCount}</div><div class="d">cards at $1+ in the data</div></div>
+      <div class="stat"><div class="k">Pack variants</div><div class="v">${p.variants.length}</div><div class="d">${esc(p.variants.map(v=>v.name.replace(/.*Booster Pack/,"Booster Pack")).join(" · "))}</div></div>
+    </div>
+    <ul class="facts">${facts.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
+    </div>
+    <div class="tabpanel" id="tab-ways">
+    ${sealed.length?`<h3 class="sec">Ways to find this pack</h3>
+    <p class="meta">Sealed products from this set that contain packs, cheapest estimated cost per pack first. Pack counts are standard-product estimates; collection boxes vary, so no count is shown for those.</p>
+    <div class="ways" id="ways">${sealed.slice(0,12).map(wayHtml).join("")}</div>
+    ${sealed.length>12?`<button class="showall" id="waysall">Show all ${sealed.length} products</button>`:""}`:""}
+    </div>
+    <div class="tabpanel" id="tab-chart">
+      <h3 class="sec">Pack price history</h3>
+      <div id="packchart"><p class="empty">Tap the Price chart tab to load.</p></div>
+    </div>
     <p class="meta" style="margin-top:16px">Prices dated ${esc(DATA.priceDate)} · TCGplayer market prices · EV is an estimate — see “How EV works”.</p>
   `);
   wirePrevNext();
+  let chartLoaded=false;
+  document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",async()=>{
+    document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b===btn));
+    document.querySelectorAll(".tabpanel").forEach(pn=>pn.classList.toggle("on",pn.id==="tab-"+btn.dataset.tab));
+    if(btn.dataset.tab==="chart"&&!chartLoaded){
+      chartLoaded=true;
+      const box=$("#packchart");box.innerHTML=`<p class="empty">Loading price history…</p>`;
+      try{
+        const res=await fetch(`/api/card?set=${p.setId}&id=${p.productId}`);
+        if(!res.ok)throw new Error(res.status);
+        const card=await res.json();
+        const hist=card.hist||[];
+        const vals=hist.filter(x=>x.m!=null).map(x=>x.m);
+        const first=vals[0],last=vals[vals.length-1];
+        const chg=first?((last-first)/first*100):null;
+        box.innerHTML=`<p class="meta">Daily TCGplayer market price in our tracker, which starts ${hist.length?esc(hist[0].d):"2026-12-15"} — a short window, not a long-term trend.</p>`
+          +chartHtml(hist)
+          +`<div class="kv">
+            <div class="stat"><div class="k">Window high</div><div class="v">${vals.length?money(Math.max(...vals)):"—"}</div><div class="d">since ${hist.length?esc(hist[0].d):"—"}</div></div>
+            <div class="stat"><div class="k">Window low</div><div class="v">${vals.length?money(Math.min(...vals)):"—"}</div><div class="d">since ${hist.length?esc(hist[0].d):"—"}</div></div>
+            <div class="stat"><div class="k">Change in window</div><div class="v">${chg==null?"—":(chg>=0?"+":"")+chg.toFixed(1)+"%"}</div><div class="d">${money(first)} → ${money(last)}</div></div>
+          </div>`;
+        wireChart(hist);
+      }catch(e){box.innerHTML=`<p class="empty">Price history couldn't load right now.</p>`;}
+    }
+  }));
   const wa=$("#waysall");
   if(wa)wa.onclick=()=>{$("#ways").innerHTML=sealed.map(wayHtml).join("");wa.remove();};
   document.querySelectorAll("[data-hit]").forEach(el=>el.addEventListener("click",()=>openCard(id,Number(el.dataset.hit))));

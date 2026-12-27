@@ -171,7 +171,7 @@ function sealedWays(blob, sealed) {
     const n = it.n;
     if (/Case|Display|\[Set of \d+\]/i.test(n)) continue;
     let kind = null, packs = null;
-    const explicit = n.match(/(\d+)\s*(?:booster\s*)?packs?\b/i);
+    const explicit = n.match(/(\d+)[\s-]*(?:booster\s*)?packs?\b/i);
     if (/Booster Box/i.test(n)) { kind = "Booster box"; packs = 36; }
     else if (/Pokemon Center Elite Trainer Box|Elite Trainer Box Plus/i.test(n)) { kind = "Pokémon Center ETB"; packs = etbPacks + 2; }
     else if (/Elite Trainer Box/i.test(n)) { kind = "Elite Trainer Box"; packs = etbPacks; }
@@ -187,7 +187,10 @@ function sealedWays(blob, sealed) {
     else if (/Premium Collection|Special Collection|Pin Collection|Figure Collection|Collection Box|Collection$/i.test(n)) { kind = "Collection box"; }
     else if (/Booster Pack/i.test(n)) { kind = "Single pack"; packs = 1; }
     else continue;
-    if (explicit && kind !== "Single pack") packs = Number(explicit[1]);
+    if (explicit && kind !== "Single pack") {
+      // "Mini Tin 4-Pack" = 4 tins x 2 packs; other explicit counts are literal.
+      packs = kind === "Mini tin" && Number(explicit[1]) > 2 ? Number(explicit[1]) * 2 : Number(explicit[1]);
+    }
     out.push({
       name: n, kind, productId: it.i,
       price: r2(it.m), lowest: r2(it.l),
