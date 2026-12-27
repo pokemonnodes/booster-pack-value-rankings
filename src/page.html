@@ -33,6 +33,12 @@ header{border-bottom:4px solid var(--accent);padding-bottom:16px}
 header h1{margin:0 0 14px;line-height:0}
 .banner{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--line);
   box-shadow:0 6px 24px rgba(27,42,74,.14);background:#fff8ec}
+@media(min-width:641px){
+  /* Desktop: cap banner height so rankings start on the first screen.
+     Cover-crop trims empty cream/navy; wordmark + tagline stay visible.
+     Mobile (<=640px) keeps the full uncropped banner. */
+  .banner{height:240px;object-fit:cover;object-position:center 45%}
+}
 .sub{color:var(--muted);max-width:720px;margin:0 0 6px;font-size:17px}
 .meta{color:var(--muted);font-size:13px}
 .meta b{color:var(--text)}
