@@ -45,20 +45,24 @@ header h1{margin:0 0 14px;line-height:0}
 .stat .v{font-size:22px;font-weight:700;margin-top:2px}
 .stat .d{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .controls{position:sticky;top:0;z-index:20;background:rgba(255,248,236,.95);backdrop-filter:blur(8px);
-  padding:12px 0 10px;border-bottom:1px solid var(--line)}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.row+.row{margin-top:8px}
+  padding:10px 0 8px;border-bottom:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.row+.row{margin-top:7px}
 input[type=search],select{background:var(--panel);color:var(--text);border:1px solid var(--line);
-  border-radius:10px;padding:10px 12px;font-size:15px;min-height:44px}
-input[type=search]{flex:1 1 180px}
+  border-radius:10px;padding:9px 11px;font-size:15px;min-height:42px}
+input[type=search]{flex:1 1 100%;min-width:0}
+select{flex:1 1 0;min-width:0;width:100%;text-overflow:ellipsis}
 input[type=search]:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
-.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
-.seg button{background:none;border:0;color:var(--muted);padding:10px 13px;font-size:14px;cursor:pointer;min-height:44px}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:nowrap}
+.seg button{background:none;border:0;color:var(--muted);padding:9px 13px;font-size:14px;cursor:pointer;min-height:40px;white-space:nowrap}
 .seg button.on{background:var(--accent);color:#fff;font-weight:700}
-.fees{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
-.fees input{accent-color:var(--red);width:130px}
-.fees b{color:var(--text);min-width:38px}
-.count{color:var(--muted);font-size:13px;margin:14px 2px}
+#sort{flex:1 1 100%}
+#sort button{flex:1 1 0;min-width:0;padding:9px 4px}
+#view{flex:0 0 auto}
+.fees{display:flex;flex:1 1 170px;align-items:center;gap:7px;color:var(--muted);font-size:13.5px;white-space:nowrap}
+.fees input{accent-color:var(--red);flex:1 1 56px;min-width:48px;width:auto;margin:0}
+.fees b{color:var(--text);min-width:34px}
+.count{color:var(--muted);font-size:13px;margin:10px 2px}
 .list{display:flex;flex-direction:column;gap:10px}
 .pack{display:grid;grid-template-columns:44px 96px 1fr auto;gap:16px;align-items:center;
   background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
@@ -132,6 +136,8 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
 .cmpwrap{overflow-x:auto}
 .cmpwrap td img{width:84px;height:118px;object-fit:contain}
 @media(max-width:640px){
+  .seg button{font-size:13px;padding:9px 10px}
+  #sort button{padding:9px 2px}
   .pack{grid-template-columns:34px 76px 1fr auto;gap:11px;padding:12px 12px 12px 8px}
   .pack img.art{width:76px;height:106px}
   .rank{font-size:24px}
@@ -160,6 +166,8 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
   <div class="controls">
     <div class="row">
       <input type="search" id="q" placeholder="Search packs or sets…" aria-label="Search packs">
+    </div>
+    <div class="row">
       <select id="era" aria-label="Era filter"><option value="">All eras</option></select>
       <select id="maxprice" aria-label="Max pack price">
         <option value="">Any price</option>
@@ -173,10 +181,12 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
     <div class="row">
       <div class="seg" id="sort" role="group" aria-label="Sort rankings">
         <button data-sort="roi" class="on">Best ROI</button>
-        <button data-sort="price">Pack value</button>
+        <button data-sort="price">Pack $</button>
         <button data-sort="ev">EV inside</button>
-        <button data-sort="chase10">Chase value</button>
+        <button data-sort="chase10">Chase</button>
       </div>
+    </div>
+    <div class="row">
       <div class="seg" id="view" role="group" aria-label="View">
         <button data-view="list" class="on">Rankings</button>
         <button data-view="tiles">Browse</button>
