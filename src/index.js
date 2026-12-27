@@ -1,4 +1,4 @@
-// Booster Pack Value Rankings — public Worker.
+// BoosterChart — public Worker (booster-pack-value-rankings).
 // Serves the rankings page and a computed /api/packs.json payload.
 // Data comes from Michael's Pokémon price tracker API (TCGplayer market
 // prices via tcgcsv). A cron refresh rebuilds the payload in chunks into

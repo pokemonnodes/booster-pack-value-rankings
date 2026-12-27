@@ -1,6 +1,6 @@
-# Booster Pack Value Rankings
+# BoosterChart
 
-Public site ranking every Pokémon booster pack by current market price,
+BoosterChart is a public site ranking every Pokémon booster pack by current market price,
 estimated expected value (EV) inside, return on investment, and biggest hits.
 
 - **Live:** https://booster-pack-value-rankings.puzzled-diver.workers.dev

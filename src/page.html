@@ -3,60 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Booster Pack Value Rankings — Pokémon pack EV &amp; ROI</title>
-<meta name="description" content="Every Pokémon booster pack ranked by current market price, estimated expected value (EV) inside, return on investment, and biggest hits. Prices refresh daily.">
-<meta property="og:title" content="Booster Pack Value Rankings">
+<title>BoosterChart — Pokémon booster pack EV &amp; ROI rankings</title>
+<meta name="description" content="BoosterChart ranks every Pokémon booster pack by current market price, estimated expected value (EV) inside, return on investment, and biggest hits. Prices refresh daily.">
+<meta property="og:title" content="BoosterChart — Pokémon booster pack EV &amp; ROI">
+<meta name="theme-color" content="#2a75bb">
 <meta property="og:description" content="Every Pokémon booster pack ranked by price, estimated EV, ROI and biggest hits. Updated daily.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='22' y='6' width='56' height='88' rx='8' fill='%23f5c518'/%3E%3Crect x='22' y='6' width='56' height='14' fill='%23c1272d'/%3E%3Crect x='22' y='80' width='56' height='14' fill='%232b50aa'/%3E%3Ccircle cx='50' cy='50' r='15' fill='%23fff'/%3E%3Ccircle cx='50' cy='50' r='7' fill='%23222'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23fff'/%3E%3Cpath d='M4 50a46 46 0 0 1 92 0z' fill='%23e3350d'/%3E%3Crect x='4' y='44' width='92' height='12' fill='%231b2a4a'/%3E%3Ccircle cx='50' cy='50' r='15' fill='%23fff' stroke='%231b2a4a' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='46' fill='none' stroke='%231b2a4a' stroke-width='5'/%3E%3C/svg%3E">
 <style>
 :root{
-  --bg:#f6f1e7; --panel:#fffdf8; --panel2:#f1eadd; --line:#ded2bd;
-  --text:#20241f; --muted:#6d6a5e; --accent:#14532d; --accent2:#1a7a4a;
-  --amber:#a96f14; --bad:#b3402e; --chip:#efe8d8; --radius:14px;
+  --bg:#fff8ec; --panel:#ffffff; --panel2:#eef6fd; --line:#d7e3f0;
+  --text:#1b2a4a; --muted:#5b6b82; --accent:#2a75bb; --accent2:#1d5c96;
+  --red:#e3350d; --yellow:#ffcb05; --amber:#9a6206; --bad:#c62828;
+  --chip:#e8f2fb; --radius:14px;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);
-  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  font:16px/1.5 "Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif}
 a{color:var(--accent)}
 .wrap{max-width:1120px;margin:0 auto;padding:28px 16px 120px}
-header{border-bottom:3px double var(--line);padding-bottom:16px}
-header h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(30px,5.5vw,46px);
-  margin:6px 0 6px;letter-spacing:-.01em;font-weight:700}
-header h1 .gold{color:var(--accent)}
+header{border-bottom:4px solid var(--accent);padding-bottom:16px}
+header h1{font-size:clamp(38px,8vw,58px);margin:4px 0 6px;letter-spacing:-.02em;
+  font-weight:900;color:var(--text);line-height:1.05}
+header h1 .chart{color:var(--accent)}
+.ball{display:inline-block;width:.74em;height:.74em;vertical-align:-.06em;margin:0 .015em}
+.eyebrow{display:inline-block;background:var(--yellow);color:var(--text);font-weight:800;
+  font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:999px}
 .sub{color:var(--muted);max-width:720px;margin:0 0 6px;font-size:17px}
 .meta{color:var(--muted);font-size:13px}
 .meta b{color:var(--text)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:var(--radius);padding:12px 14px}
+.stats .stat:nth-child(2){border-top-color:var(--red)}
+.stats .stat:nth-child(3){border-top-color:var(--yellow)}
+.stats .stat:nth-child(4){border-top-color:var(--accent2)}
 .stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
 .stat .v{font-size:22px;font-weight:700;margin-top:2px}
 .stat .d{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.controls{position:sticky;top:0;z-index:20;background:rgba(246,241,231,.95);backdrop-filter:blur(8px);
+.controls{position:sticky;top:0;z-index:20;background:rgba(255,248,236,.95);backdrop-filter:blur(8px);
   padding:12px 0 10px;border-bottom:1px solid var(--line)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .row+.row{margin-top:8px}
 input[type=search],select{background:var(--panel);color:var(--text);border:1px solid var(--line);
   border-radius:10px;padding:10px 12px;font-size:15px;min-height:44px}
 input[type=search]{flex:1 1 180px}
+input[type=search]:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
 .seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
 .seg button{background:none;border:0;color:var(--muted);padding:10px 13px;font-size:14px;cursor:pointer;min-height:44px}
 .seg button.on{background:var(--accent);color:#fff;font-weight:700}
 .fees{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
-.fees input{accent-color:var(--accent);width:130px}
+.fees input{accent-color:var(--red);width:130px}
 .fees b{color:var(--text);min-width:38px}
 .count{color:var(--muted);font-size:13px;margin:14px 2px}
 .list{display:flex;flex-direction:column;gap:10px}
 .pack{display:grid;grid-template-columns:44px 96px 1fr auto;gap:16px;align-items:center;
   background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
   padding:14px 18px 14px 12px;cursor:pointer;text-align:left;width:100%;color:inherit;font:inherit}
-.pack:hover{border-color:#c4b28d}
-.rank{font-family:Georgia,serif;font-size:30px;font-weight:700;color:var(--accent);text-align:center}
-.pack img.art{width:96px;height:134px;object-fit:contain;border-radius:8px;background:#efe9db;
-  box-shadow:0 2px 8px rgba(60,50,20,.18)}
-.pname{font-family:Georgia,serif;font-weight:700;font-size:19px;line-height:1.25}
+.pack:hover{border-color:var(--accent);box-shadow:0 4px 14px rgba(27,42,74,.10)}
+.rank{font-size:30px;font-weight:900;color:var(--red);text-align:center}
+.pack img.art{width:96px;height:134px;object-fit:contain;border-radius:8px;background:var(--panel2);
+  box-shadow:0 2px 8px rgba(27,42,74,.18)}
+.pname{font-weight:800;font-size:19px;line-height:1.25;color:var(--text)}
 .pmeta{color:var(--muted);font-size:13px;margin-top:2px}
 .ptop{color:var(--muted);font-size:14px;margin-top:6px;line-height:1.4}
 .ptop b{color:var(--text)}
@@ -65,44 +74,44 @@ input[type=search]{flex:1 1 180px}
 .evline{color:var(--muted);font-size:13.5px;margin-top:2px}
 .roipill{display:inline-block;margin-top:7px;padding:3px 12px;border-radius:999px;
   font-weight:800;font-size:14px;border:1px solid var(--line);background:var(--chip);color:var(--muted)}
-.roipill.good{background:#e2f0e4;border-color:#b7d8bf;color:var(--accent)}
-.roipill.mid{background:#f7ecd2;border-color:#e3cf9e;color:var(--amber)}
-.roipill.low{background:#f6e3dd;border-color:#e2bcae;color:var(--bad)}
+.roipill.good{background:var(--yellow);border-color:#e0a800;color:var(--text)}
+.roipill.mid{background:var(--chip);border-color:#bcd7f2;color:var(--accent2)}
+.roipill.low{background:#fdecea;border-color:#f3c2bb;color:var(--bad)}
 .roi.good{color:var(--accent2)} .roi.mid{color:var(--amber)} .roi.low{color:var(--bad)}
-.bar{height:5px;background:#e8dfca;border-radius:3px;margin-top:8px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--accent2);border-radius:3px}
+.bar{height:5px;background:#e3edf7;border-radius:3px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
 .cmpbtn{margin-top:9px;background:var(--panel);color:var(--text);border:1px solid var(--line);
   border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;min-height:36px}
 .cmpbtn.on{background:var(--accent);color:#fff;font-weight:700;border-color:var(--accent)}
 .badge{display:inline-block;background:var(--chip);border:1px solid var(--line);color:var(--muted);
   border-radius:999px;padding:1px 8px;font-size:11px;margin-left:6px;vertical-align:2px;font-family:inherit}
-.badge.warn{color:var(--amber);border-color:#e3cf9e}
+.badge.warn{background:var(--yellow);border-color:#e0a800;color:var(--text);font-weight:700}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 12px;cursor:pointer;text-align:center;color:inherit;font:inherit}
-.tile:hover{border-color:#c4b28d}
-.tile img{width:100%;height:240px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(60,50,20,.22))}
+.tile:hover{border-color:var(--accent);box-shadow:0 4px 14px rgba(27,42,74,.10)}
+.tile img{width:100%;height:240px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(27,42,74,.22))}
 .tile .pname{font-size:16px;margin-top:10px}
 .tile .price{font-size:17px;margin-top:4px}
 .empty{color:var(--muted);text-align:center;padding:40px 0}
 details.method{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-top:22px}
-details.method summary{cursor:pointer;font-weight:700}
+details.method summary{cursor:pointer;font-weight:800;color:var(--text)}
 details.method p,details.method li{color:var(--muted);font-size:14px}
 footer{color:var(--muted);font-size:13px;margin-top:22px}
-.overlay{position:fixed;inset:0;background:rgba(43,38,24,.55);z-index:50;display:none;overflow-y:auto;padding:18px 10px}
+.overlay{position:fixed;inset:0;background:rgba(27,42,74,.55);z-index:50;display:none;overflow-y:auto;padding:18px 10px}
 .overlay.open{display:block}
 .sheet{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:880px;margin:0 auto;padding:22px}
 .sheet .close{float:right;background:var(--chip);border:1px solid var(--line);color:var(--text);
   border-radius:10px;padding:8px 14px;cursor:pointer;font-size:15px;min-height:40px}
 .dhead{display:grid;grid-template-columns:190px 1fr;gap:22px;align-items:start}
-.dhead img{width:190px;height:266px;object-fit:contain;background:#efe9db;border-radius:12px;
-  box-shadow:0 4px 16px rgba(60,50,20,.2)}
-.dhead h2{font-family:Georgia,serif;margin:0 0 4px;font-size:30px;line-height:1.2}
+.dhead img{width:190px;height:266px;object-fit:contain;background:var(--panel2);border-radius:12px;
+  box-shadow:0 4px 16px rgba(27,42,74,.2)}
+.dhead h2{margin:0 0 4px;font-size:30px;line-height:1.2;font-weight:900}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
 .kv .stat .v{font-size:19px}
-h3.sec{font-family:Georgia,serif;margin:24px 0 10px;font-size:19px}
+h3.sec{margin:24px 0 10px;font-size:19px;font-weight:900}
 .hits{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:10px}
 .hit{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
-.hit img{width:100%;aspect-ratio:63/88;object-fit:contain;border-radius:6px;background:#efe9db}
+.hit img{width:100%;aspect-ratio:63/88;object-fit:contain;border-radius:6px;background:#fff}
 .hit .hn{font-size:12.5px;font-weight:600;margin-top:6px;line-height:1.3}
 .hit .hp{font-weight:800;margin-top:2px}
 .hit .hm{color:var(--muted);font-size:12px}
@@ -113,10 +122,10 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
 .note{color:var(--amber);font-size:13.5px}
 .tray{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:40;
   background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 8px 8px 18px;
-  display:none;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(60,50,20,.25);max-width:94vw}
+  display:none;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(27,42,74,.25);max-width:94vw}
 .tray.open{display:flex}
 .tray .names{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44vw}
-.tray button{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer;min-height:42px}
+.tray button{background:var(--red);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer;min-height:42px}
 .tray button.ghost{background:none;color:var(--muted);padding:10px 6px}
 .cmpwrap{overflow-x:auto}
 .cmpwrap td img{width:84px;height:118px;object-fit:contain}
@@ -139,7 +148,8 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
 <body>
 <div class="wrap">
   <header>
-    <h1>Booster Pack <span class="gold">Value Rankings</span></h1>
+    <span class="eyebrow">Pokémon pack EV &amp; ROI</span>
+    <h1 aria-label="BoosterChart">B<svg class="ball" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff"/><path d="M4 50a46 46 0 0 1 92 0z" fill="#e3350d"/><rect x="4" y="43" width="92" height="14" fill="#1b2a4a"/><circle cx="50" cy="50" r="16" fill="#fff" stroke="#1b2a4a" stroke-width="8"/><circle cx="50" cy="50" r="46" fill="none" stroke="#1b2a4a" stroke-width="5"/></svg><svg class="ball" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff"/><path d="M4 50a46 46 0 0 1 92 0z" fill="#e3350d"/><rect x="4" y="43" width="92" height="14" fill="#1b2a4a"/><circle cx="50" cy="50" r="16" fill="#fff" stroke="#1b2a4a" stroke-width="8"/><circle cx="50" cy="50" r="46" fill="none" stroke="#1b2a4a" stroke-width="5"/></svg>ster<span class="chart">Chart</span></h1>
     <p class="sub">Every Pokémon booster pack, ranked by what it costs, what’s estimated to be inside (EV), and the return on investment if you rip it. Plus the biggest hits in each pack.</p>
     <p class="meta" id="meta">Loading prices…</p>
   </header>
@@ -184,7 +194,7 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
 
   <footer>
     Prices: TCGplayer market prices via the <a href="https://pokemon-price-tracker.puzzled-diver.workers.dev">Pokémon price tracker</a> (tcgcsv feed), refreshed daily.
-    EV is an estimate from era pull-rate assumptions, not a guarantee. Not financial advice. Pokémon is a trademark of Nintendo / Creatures Inc. / GAME FREAK inc.; this is a fan-made tool.
+    EV is an estimate from era pull-rate assumptions, not a guarantee. Not financial advice. Pokémon is a trademark of Nintendo / Creatures Inc. / GAME FREAK inc.; BoosterChart is a fan-made tool.
   </footer>
 </div>
 
