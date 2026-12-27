@@ -2,6 +2,8 @@
 
 BoosterChart is a public site ranking every Pokémon booster pack by current market price,
 estimated expected value (EV) inside, return on investment, and biggest hits.
+Pack, sealed-product, and card pages link out to eBay searches (eBay Partner
+Network affiliate links, campaign 5339290799, with disclosure in the footer).
 
 - **Live:** https://booster-pack-value-rankings.puzzled-diver.workers.dev
 - **Data:** TCGplayer market prices via the
@@ -30,9 +32,19 @@ that's the honest answer, and the site says so.
 
 ## Layout
 
-- `src/index.js` — Worker: page, `/api/packs.json`, `/api/status`, cron refresh.
-- `src/logic.js` — pack identification + EV model (shared by Worker and tests).
-- `src/page.html` — the page; `src/page.js` is generated from it for the Worker.
+- `src/index.js` — Worker: page, `/api/packs.json`, `/api/status`,
+  `/api/card?set=&id=` (hit card printings + price history, proxied from
+  the tracker item endpoint), cron refresh. Payload is versioned; a shape
+  change rebuilds in chunks while visitors keep the last complete payload.
+- `src/logic.js` — pack identification + EV model (shared by Worker and tests),
+  including "ways to find this pack" sealed products with estimated
+  packs-per-product where the product type has a standard count.
+- `src/facts.js` — curated, verified per-set pack facts (89 sets); sets
+  without an entry get data-driven fallback facts in the page.
+- `src/page.html` — the page; `src/page.js` is generated from it
+  (gzip+base64 embed) for the Worker. Pack detail has prev/next arrows in
+  ranking order, booster info, ways-to-find, and biggest hits that open
+  per-card pages with price-history charts and their own prev/next arrows.
 - `assets/boosterchart-banner.webp` — header/share banner; `src/banner.js` is its
   base64 embed (the Worker serves it at `/assets/boosterchart-banner-v1.webp`,
   and the GitHub snapshot push is UTF-8-only so the binary itself isn't pushed).
@@ -42,7 +54,7 @@ that's the honest answer, and the site says so.
 
 The KV namespace id in `wrangler.toml` must match the account's
 `booster-pack-value-rankings-cache` namespace. After editing `src/page.html`,
-regenerate `src/page.js` (wrap the HTML as a JSON string export), then deploy
-the four `src/*.js` modules as one Worker script named
+regenerate `src/page.js` (gzip the HTML, base64 it as a string export), then deploy
+the five `src/*.js` modules as one Worker script named
 `booster-pack-value-rankings` with the `CACHE` KV binding and the `*/2`
 cron schedule.

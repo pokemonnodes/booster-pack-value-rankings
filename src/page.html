@@ -141,6 +141,37 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
 .tray button.ghost{background:none;color:var(--muted);padding:10px 6px}
 .cmpwrap{overflow-x:auto}
 .cmpwrap td img{width:84px;height:118px;object-fit:contain}
+.prevnext{display:flex;gap:8px;margin:0 44px 14px 0}
+.prevnext button{flex:1 1 0;min-width:0;background:var(--panel2);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:8px 10px;cursor:pointer;font-size:13px;min-height:42px;text-align:left}
+.prevnext button.next{text-align:right}
+.prevnext button:disabled{opacity:.35;cursor:default}
+.prevnext button:not(:disabled):hover{border-color:var(--accent)}
+.prevnext .pn-k{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.prevnext .pn-n{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.facts{margin:8px 0;padding-left:20px;color:var(--text);font-size:14.5px}
+.facts li{margin:4px 0}
+.ways{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.way{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.way img{width:100%;height:130px;object-fit:contain;border-radius:6px;background:#fff}
+.way .wn{font-size:12.5px;font-weight:600;margin-top:6px;line-height:1.3}
+.way .wp{font-weight:800;margin-top:2px}
+.way .wm{color:var(--muted);font-size:12px;line-height:1.35}
+.ebaybtn{display:inline-block;background:var(--red);color:#fff!important;border-radius:10px;
+  padding:9px 16px;font-weight:800;font-size:14px;text-decoration:none;min-height:42px;line-height:24px}
+.ebaybtn.alt{background:var(--accent)}
+.ebayrow{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 2px}
+.way a.ebaylink{display:inline-block;margin-top:7px;font-size:12.5px;font-weight:700}
+.showall{margin-top:10px;background:var(--chip);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:9px 16px;cursor:pointer;font-size:14px;min-height:42px}
+button.hit{cursor:pointer;font:inherit;color:inherit;width:100%}
+button.hit:hover{border-color:var(--accent);box-shadow:0 4px 14px rgba(27,42,74,.12)}
+.backbtn{background:var(--chip);border:1px solid var(--line);color:var(--text);border-radius:10px;
+  padding:8px 14px;cursor:pointer;font-size:14px;min-height:42px;margin:0 0 14px}
+.chartwrap{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.chartwrap svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.chartread{font-size:14px;color:var(--muted);min-height:22px;margin-top:6px}
+.chartread b{color:var(--text)}
 @media(max-width:640px){
   .seg button{font-size:13px;padding:9px 10px}
   #sort button{padding:9px 2px}
@@ -211,7 +242,7 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
 
   <footer>
     Prices: TCGplayer market prices via the <a href="https://pokemon-price-tracker.puzzled-diver.workers.dev">Pokémon price tracker</a> (tcgcsv feed), refreshed daily.
-    EV is an estimate from era pull-rate assumptions, not a guarantee. Not financial advice. Pokémon is a trademark of Nintendo / Creatures Inc. / GAME FREAK inc.; BoosterChart is a fan-made tool.
+    EV is an estimate from era pull-rate assumptions, not a guarantee. Not financial advice. Pokémon is a trademark of Nintendo / Creatures Inc. / GAME FREAK inc.; BoosterChart is a fan-made tool. BoosterChart may earn a commission from eBay links on this page.
   </footer>
 </div>
 
@@ -230,8 +261,11 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>v==null?"—":"$"+Number(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const img=id=>`https://tcgplayer-cdn.tcgplayer.com/product/${id}_400w.jpg`;
+const ebay=(q,customid,sold)=>"https://www.ebay.com/sch/i.html?_nkw="+encodeURIComponent(q)+(sold?"&LH_Sold=1&LH_Complete=1":"")+"&mkcid=1&mkrid=711-53200-19255-0&campid=5339290799&toolid=10001&customid="+customid;
+const ebayLink=(q,customid,label,sold,cls)=>`<a class="${cls||"ebaybtn"}" href="${ebay(q,customid,sold)}" target="_blank" rel="noopener sponsored">${label}</a>`;
 let DATA=null, sortKey="roi", view="list";
 const compare=new Set();
+let lastListIds=[], navList=[], curPackId=null, curCardIdx=null;
 
 const roiClass=r=>r==null?"":r>=0.6?"good":r>=0.4?"mid":"low";
 const fees=()=>Number($("#fees").value)/100;
@@ -257,6 +291,7 @@ function badges(p){
 
 function render(){
   const list=filtered();
+  lastListIds=list.map(p=>p.id);
   $("#count").textContent=`${list.length} of ${DATA.packs.length} packs · sorted by ${{roi:"ROI (EV ÷ pack price)",price:"pack market price",ev:"estimated EV inside",chase10:"top-10 chase value"}[sortKey]}`;
   if(!list.length){$("#main").innerHTML=`<p class="empty">No packs match those filters.</p>`;return;}
   if(view==="tiles"){
@@ -311,22 +346,87 @@ function renderTray(){
 function openSheet(html){
   $("#sheet").innerHTML=`<button class="close" id="closebtn">✕ Close</button>`+html;
   $("#overlay").classList.add("open");
+  $("#overlay").scrollTop=0;
   document.body.style.overflow="hidden";
   $("#closebtn").onclick=closeSheet;
 }
-function closeSheet(){
+function hideSheet(){
   $("#overlay").classList.remove("open");
   document.body.style.overflow="";
-  if(location.hash)history.replaceState(null,""," ");
+  curPackId=null;curCardIdx=null;
+}
+function closeSheet(){
+  if(history.state&&history.state.bc)history.back();
+  else{hideSheet();if(location.hash)history.replaceState(null,""," ");}
 }
 $("#overlay").addEventListener("click",e=>{if(e.target.id==="overlay")closeSheet();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet();});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){closeSheet();return;}
+  if(!$("#overlay").classList.contains("open"))return;
+  if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||""))return;
+  if(e.key==="ArrowLeft")stepNav(-1);
+  if(e.key==="ArrowRight")stepNav(1);
+});
+function stepNav(dir){
+  if(curCardIdx!=null&&curPackId){
+    const p=DATA.packs.find(x=>x.id===curPackId);
+    const n=curCardIdx+dir;
+    if(p&&n>=0&&n<p.hits.length)openCard(curPackId,n);
+  }else if(curPackId){
+    const i=navList.indexOf(curPackId), n=i+dir;
+    if(i>=0&&n>=0&&n<navList.length)openPack(navList[n],{keepNav:true});
+  }
+}
+window.addEventListener("popstate",e=>{
+  const s=e.state;
+  if(s&&s.bc==="pack")openPack(s.id,{keepNav:true,fromPop:true});
+  else if(s&&s.bc==="card")openCard(s.packId,s.idx,{fromPop:true});
+  else hideSheet();
+});
+function prevNextHtml(prevLabel,prevName,nextLabel,nextName){
+  return `<div class="prevnext">
+    <button id="pnprev" ${prevName?"":"disabled"}><span class="pn-k">‹ ${esc(prevLabel)}</span><span class="pn-n">${esc(prevName||"—")}</span></button>
+    <button id="pnnext" class="next" ${nextName?"":"disabled"}><span class="pn-k">${esc(nextLabel)} ›</span><span class="pn-n">${esc(nextName||"—")}</span></button>
+  </div>`;
+}
+function wirePrevNext(){
+  const a=$("#pnprev"),b=$("#pnnext");
+  if(a)a.onclick=()=>stepNav(-1);
+  if(b)b.onclick=()=>stepNav(1);
+}
 
-function openPack(id){
+function fallbackFacts(p){
+  const out=[];
+  const top=p.hits[0];
+  if(top&&p.price)out.push(`The top hit, ${top.name}, is worth about ${(top.price/p.price).toFixed(1)}× the price of one pack.`);
+  const chase=p.tiers.filter(t=>t.count>0).sort((a,b)=>a.probPerPack-b.probPerPack)[0];
+  if(chase&&chase.probPerPack<1)out.push(`The rarest modeled slot is ${chase.tier}, at roughly 1 in ${Math.round(1/chase.probPerPack)} packs.`);
+  if(p.boxPrice&&p.price)out.push(`A booster box costs about ${(p.boxPrice/p.price).toFixed(1)}× a single pack at current market prices.`);
+  out.push(`${p.cardCount} tracked cards ($1+) can come out of this pack in our data; the full set print run is larger.`);
+  return out;
+}
+
+function openPack(id,opts={}){
   const p=DATA.packs.find(x=>x.id===id); if(!p)return;
-  history.replaceState(null,"","#pack="+encodeURIComponent(id));
+  if(!opts.keepNav)navList=lastListIds.length&&lastListIds.includes(id)?[...lastListIds]:DATA.packs.map(x=>x.id);
+  curPackId=id;curCardIdx=null;
+  if(!opts.fromPop)history.pushState({bc:"pack",id},"","#pack="+encodeURIComponent(id));
+  const i=navList.indexOf(id);
+  const prev=i>0?DATA.packs.find(x=>x.id===navList[i-1]):null;
+  const next=i>=0&&i<navList.length-1?DATA.packs.find(x=>x.id===navList[i+1]):null;
   const nr=netRoi(p);
+  const facts=(p.facts&&p.facts.length)?p.facts:fallbackFacts(p);
+  const sealed=p.sealed||[];
+  const wayHtml=w=>`
+      <div class="way">
+        <img loading="lazy" src="${img(w.productId)}" alt="${esc(w.name)}">
+        <div class="wn">${esc(w.name)}</div>
+        <div class="wp">${money(w.price)}</div>
+        <div class="wm">${esc(w.kind)} · lowest ${money(w.lowest)}${w.packs?`<br>≈${w.packs} pack${w.packs>1?"s":""} (est.) · ≈${money(w.perPack)}/pack`:""}${w.thin?"<br>thin market":""}</div>
+        ${ebayLink("Pokemon "+w.name+" sealed","boosterchart-sealed","Find on eBay",false,"ebaylink")}
+      </div>`;
   openSheet(`
+    ${prevNextHtml("Previous pack",prev?.setName,"Next pack",next?.setName)}
     <div class="dhead">
       <img src="${img(p.productId)}" alt="${esc(p.packName)}">
       <div>
@@ -344,14 +444,28 @@ function openPack(id){
       <div class="stat"><div class="k">Booster box</div><div class="v">${money(p.boxPrice)}</div><div class="d">${p.boxPrice&&p.price?"≈"+(p.boxPrice/p.price).toFixed(1)+" packs by price":"no standard box"}</div></div>
       <div class="stat"><div class="k">Top-10 chase</div><div class="v">${money(p.chase10)}</div><div class="d">sum of 10 biggest hits</div></div>
     </div>
+    <div class="ebayrow">${ebayLink("Pokemon "+p.packName+" sealed","boosterchart-pack","Find this pack on eBay")}</div>
+    <h3 class="sec">Booster info</h3>
+    <div class="kv">
+      ${p.pub?`<div class="stat"><div class="k">Release date</div><div class="v">${esc(p.pub)}</div><div class="d">${esc(p.abbr||"")}</div></div>`:""}
+      <div class="stat"><div class="k">Era</div><div class="v" style="font-size:16px">${esc(p.eraLabel)}</div><div class="d">EV confidence: ${esc(p.confidence)}</div></div>
+      <div class="stat"><div class="k">Tracked pool</div><div class="v">${p.cardCount}</div><div class="d">cards at $1+ in the data</div></div>
+      <div class="stat"><div class="k">Pack variants</div><div class="v">${p.variants.length}</div><div class="d">${esc(p.variants.map(v=>v.name.replace(/.*Booster Pack/,"Booster Pack")).join(" · "))}</div></div>
+    </div>
+    <ul class="facts">${facts.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
+    ${sealed.length?`<h3 class="sec">Ways to find this pack</h3>
+    <p class="meta">Sealed products from this set that contain packs, cheapest estimated cost per pack first. Pack counts are standard-product estimates; collection boxes vary, so no count is shown for those.</p>
+    <div class="ways" id="ways">${sealed.slice(0,12).map(wayHtml).join("")}</div>
+    ${sealed.length>12?`<button class="showall" id="waysall">Show all ${sealed.length} products</button>`:""}`:""}
     <h3 class="sec">Biggest hits</h3>
-    <div class="hits">${p.hits.map(h=>`
-      <div class="hit">
+    <p class="meta">Tap a hit for its own page: price chart, printings, and pull context.</p>
+    <div class="hits">${p.hits.map((h,hi)=>`
+      <button class="hit" data-hit="${hi}">
         <img loading="lazy" src="${img(h.productId)}" alt="${esc(h.name)}">
         <div class="hn">${esc(h.name)}${h.number?" · "+esc(h.number):""}</div>
         <div class="hp">${money(h.price)}</div>
         <div class="hm">${esc(h.rarity)} · ${esc(h.printing)}${p.price?" · "+(h.price/p.price).toFixed(1)+"× pack":""}${h.thin?" · thin":""}</div>
-      </div>`).join("")||`<p class="empty">No tracked cards yet for this set.</p>`}</div>
+      </button>`).join("")||`<p class="empty">No tracked cards yet for this set.</p>`}</div>
     ${p.tiers.length?`<h3 class="sec">EV breakdown by rarity tier</h3>
     <div class="cmpwrap"><table>
       <tr><th>Tier</th><th>Cards</th><th>Pull rate / pack</th><th>Mean price</th><th>Median</th><th>EV contribution</th></tr>
@@ -364,6 +478,122 @@ function openPack(id){
     </table></div>`:""}
     <p class="meta" style="margin-top:16px">Prices dated ${esc(DATA.priceDate)} · TCGplayer market prices · EV is an estimate — see “How EV works”.</p>
   `);
+  wirePrevNext();
+  const wa=$("#waysall");
+  if(wa)wa.onclick=()=>{$("#ways").innerHTML=sealed.map(wayHtml).join("");wa.remove();};
+  document.querySelectorAll("[data-hit]").forEach(el=>el.addEventListener("click",()=>openCard(id,Number(el.dataset.hit))));
+}
+
+function chartHtml(hist){
+  const pts=hist.filter(h=>h.m!=null);
+  if(pts.length<2)return `<p class="empty">Not enough price history yet to chart.</p>`;
+  const W=760,H=260,P=34;
+  const vals=pts.map(h=>h.m);
+  let lo=Math.min(...vals),hi=Math.max(...vals);
+  if(hi===lo){hi+=1;lo=Math.max(0,lo-1);}
+  const pad=(hi-lo)*0.12;hi+=pad;lo=Math.max(0,lo-pad);
+  const x=i=>P+(W-2*P)*(i/(pts.length-1));
+  const y=v=>H-P-(H-2*P)*((v-lo)/(hi-lo));
+  const line=pts.map((h,i)=>`${x(i).toFixed(1)},${y(h.m).toFixed(1)}`).join(" ");
+  const area=`${P},${H-P} ${line} ${(W-P).toFixed(1)},${H-P}`;
+  return `<div class="chartwrap">
+    <svg id="pricechart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Price history chart">
+      <polygon points="${area}" fill="rgba(42,117,187,.14)"></polygon>
+      <polyline points="${line}" fill="none" stroke="#2a75bb" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polyline>
+      ${pts.map((h,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(h.m).toFixed(1)}" r="3.5" fill="#2a75bb"></circle>`).join("")}
+      <circle id="chartdot" r="7" fill="#e3350d" stroke="#fff" stroke-width="2.5" style="display:none"></circle>
+      <text x="${P}" y="20" font-size="15" fill="#5b6b82">${money(hi-pad)}</text>
+      <text x="${P}" y="${H-8}" font-size="15" fill="#5b6b82">${esc(pts[0].d)}</text>
+      <text x="${W-P}" y="${H-8}" font-size="15" fill="#5b6b82" text-anchor="end">${esc(pts[pts.length-1].d)}</text>
+    </svg>
+    <div class="chartread" id="chartread">Hover or tap the chart for a daily readout.</div>
+  </div>`;
+}
+function wireChart(hist){
+  const svg=$("#pricechart");if(!svg)return;
+  const pts=hist.filter(h=>h.m!=null);
+  const W=760,H=260,P=34;
+  const vals=pts.map(h=>h.m);
+  let lo=Math.min(...vals),hi=Math.max(...vals);
+  if(hi===lo){hi+=1;lo=Math.max(0,lo-1);}
+  const pad=(hi-lo)*0.12;hi+=pad;lo=Math.max(0,lo-pad);
+  const dot=$("#chartdot"),read=$("#chartread");
+  const move=e=>{
+    const r=svg.getBoundingClientRect();
+    const px=(e.clientX-r.left)/r.width*W;
+    let i=Math.round((px-P)/(W-2*P)*(pts.length-1));
+    i=Math.max(0,Math.min(pts.length-1,i));
+    const h=pts[i];
+    dot.setAttribute("cx",P+(W-2*P)*(i/(pts.length-1)));
+    dot.setAttribute("cy",H-P-(H-2*P)*((h.m-lo)/(hi-lo)));
+    dot.style.display="";
+    read.innerHTML=`<b>${esc(h.d)}</b> · market <b>${money(h.m)}</b>${h.l!=null?" · lowest "+money(h.l):""}`;
+  };
+  svg.addEventListener("pointermove",move);
+  svg.addEventListener("pointerdown",move);
+}
+
+async function openCard(packId,idx,opts={}){
+  const p=DATA.packs.find(x=>x.id===packId);if(!p||!p.hits[idx])return;
+  const h=p.hits[idx];
+  curPackId=packId;curCardIdx=idx;
+  if(!opts.fromPop)history.pushState({bc:"card",packId,idx},"","#pack="+encodeURIComponent(packId)+"&card="+h.productId);
+  const prev=idx>0?p.hits[idx-1]:null,next=idx<p.hits.length-1?p.hits[idx+1]:null;
+  const tier=p.tiers.find(t=>t.tier===h.rarity);
+  const specific=tier&&tier.count>0&&tier.probPerPack<1?tier.probPerPack/tier.count:null;
+  openSheet(`
+    ${prevNextHtml("Previous hit",prev?.name,"Next hit",next?.name)}
+    <button class="backbtn" id="backpack">‹ Back to ${esc(p.setName)}</button>
+    <div class="dhead">
+      <img src="${img(h.productId)}" alt="${esc(h.name)}">
+      <div>
+        <h2>${esc(h.name)}${h.thin?`<span class="badge warn">thin market</span>`:""}</h2>
+        <div class="pmeta">${esc(p.setName)}${h.number?" · "+esc(h.number):""} · ${esc(h.rarity)} · ${esc(h.printing)}</div>
+        <div class="pmeta">Biggest hit #${idx+1} in this pack · prices dated ${esc(DATA.priceDate)}</div>
+      </div>
+    </div>
+    <div class="kv">
+      <div class="stat"><div class="k">Market price</div><div class="v">${money(h.price)}</div><div class="d">TCGplayer market</div></div>
+      <div class="stat"><div class="k">Lowest listing</div><div class="v">${money(h.lowest)}</div><div class="d">${h.thin?"far from market — thin data":"current lowest ask"}</div></div>
+      <div class="stat"><div class="k">Vs pack price</div><div class="v">${p.price?(h.price/p.price).toFixed(1)+"×":"—"}</div><div class="d">pack is ${money(p.price)}</div></div>
+      <div class="stat"><div class="k">Pull context</div><div class="v" style="font-size:16px">${tier?(tier.probPerPack>=1?"guaranteed slot":"≈1 in "+Math.round(1/tier.probPerPack)+" packs"):"—"}</div><div class="d">${tier?esc(tier.tier)+" tier · mean "+money(tier.mean):"no tier model"}</div></div>
+    </div>
+    <div class="ebayrow">${ebayLink("Pokemon "+h.name+" "+(h.number||"")+" "+p.setName.replace(/^[A-Z0-9]+:\s*/,"")+" "+h.printing,"boosterchart-card","Find on eBay")}${ebayLink("Pokemon "+h.name+" "+(h.number||"")+" "+p.setName.replace(/^[A-Z0-9]+:\s*/,"")+" "+h.printing,"boosterchart-sold","Sold listings",true,"ebaybtn alt")}</div>
+    <div id="cardbody"><p class="empty">Loading price history…</p></div>
+    ${specific?`<p class="meta">Rough odds for this exact card: the ${esc(tier.tier)} slot hits about 1 in ${Math.round(1/tier.probPerPack)} packs across ${tier.count} tracked cards in the tier, so very roughly 1 in ${Math.round(1/specific).toLocaleString()} packs if pulls were uniform — they aren't exactly, treat it as a ballpark. Its share of pack EV at that rate: about ${money(specific*h.price)}.</p>`:""}
+  `);
+  wirePrevNext();
+  $("#backpack").onclick=()=>openPack(packId,{keepNav:true});
+  try{
+    const res=await fetch(`/api/card?set=${h.setId??p.setId}&id=${h.productId}`);
+    if(!res.ok)throw new Error(res.status);
+    const card=await res.json();
+    if(curPackId!==packId||curCardIdx!==idx)return;
+    let hist=(card.hist||[]).filter(x=>x.sub===h.printing);
+    if(hist.length<2)hist=card.hist||[];
+    const vals=hist.filter(x=>x.m!=null).map(x=>x.m);
+    const first=vals[0],last=vals[vals.length-1];
+    const chg=first?((last-first)/first*100):null;
+    $("#cardbody").innerHTML=`
+      <h3 class="sec">Price history</h3>
+      <p class="meta">Daily TCGplayer market price in our tracker, which starts ${hist.length?esc(hist[0].d):"2026-12-15"} — a short window, not a long-term trend.</p>
+      ${chartHtml(hist)}
+      <div class="kv">
+        <div class="stat"><div class="k">Window high</div><div class="v">${vals.length?money(Math.max(...vals)):"—"}</div><div class="d">since ${hist.length?esc(hist[0].d):"—"}</div></div>
+        <div class="stat"><div class="k">Window low</div><div class="v">${vals.length?money(Math.min(...vals)):"—"}</div><div class="d">since ${hist.length?esc(hist[0].d):"—"}</div></div>
+        <div class="stat"><div class="k">Change in window</div><div class="v" style="color:${chg==null?"inherit":chg>=0?"var(--accent2)":"var(--bad)"}">${chg==null?"—":(chg>=0?"+":"")+chg.toFixed(1)+"%"}</div><div class="d">${money(first)} → ${money(last)}</div></div>
+      </div>
+      ${card.printings&&card.printings.length>1?`<h3 class="sec">Other printings</h3>
+      <div class="cmpwrap"><table>
+        <tr><th>Printing</th><th>Market</th><th>Lowest</th></tr>
+        ${card.printings.map(pr=>`<tr><td>${esc(pr.printing)}${pr.printing===h.printing?" (this one)":""}</td><td>${money(pr.market)}</td><td>${money(pr.lowest)}</td></tr>`).join("")}
+      </table></div>`:""}
+      <p class="meta" style="margin-top:14px">Set: ${esc(card.set?.name||p.setName)}${card.set?.pub?" · released "+esc(card.set.pub):""} · prices dated ${esc(card.priceDate||DATA.priceDate)}.</p>`;
+    wireChart(hist);
+  }catch(e){
+    if(curPackId===packId&&curCardIdx===idx)
+      $("#cardbody").innerHTML=`<p class="empty">Price history couldn't load right now — the prices above are still current as of ${esc(DATA.priceDate)}.</p>`;
+  }
 }
 
 function openCompare(){
@@ -432,8 +662,16 @@ async function load(){
     $("#methodbody").innerHTML=`<p>${esc(DATA.methodology.summary)}</p><ul>${DATA.methodology.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`;
   }
   render();
-  const m=location.hash.match(/#pack=(.+)/);
-  if(m)openPack(decodeURIComponent(m[1]));
+  const m=location.hash.match(/#pack=([^&]+)(?:&card=(\d+))?/);
+  if(m){
+    const pid=decodeURIComponent(m[1]);
+    const pack=DATA.packs.find(x=>x.id===pid);
+    if(pack&&m[2]){
+      const hi=pack.hits.findIndex(h=>String(h.productId)===m[2]);
+      if(hi>=0){navList=DATA.packs.map(x=>x.id);openCard(pid,hi);return;}
+    }
+    openPack(pid);
+  }
 }
 load();
 </script>

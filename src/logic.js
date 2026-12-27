@@ -5,6 +5,8 @@
 // rates are published-opening/community approximations and vintage rates
 // are rough, so those packs are flagged low-confidence.
 
+import { factsFor } from "./facts.js";
+
 const r2 = (x) => (x == null ? null : Math.round(x * 100) / 100);
 
 // Thin/distorted guard: cap the value used in EV math at 1.6x the lowest
@@ -120,13 +122,13 @@ function poolCards(blob, subsetBlobs, edition) {
   for (const it of blob.items || []) {
     if (it.k !== 0 || it.m == null || it.m <= 0) continue;
     if (["Code Card", "None", "Unconfirmed", "Promo"].includes(it.r)) continue;
-    cards.push({ ...it, tier: tierOf(it, blob.id) });
+    cards.push({ ...it, tier: tierOf(it, blob.id), srcSetId: blob.id });
   }
   for (const sub of subsetBlobs) {
     for (const it of sub.blob.items || []) {
       if (it.k !== 0 || it.m == null || it.m <= 0) continue;
       if (["Code Card", "None", "Unconfirmed", "Promo"].includes(it.r)) continue;
-      cards.push({ ...it, tier: sub.tier });
+      cards.push({ ...it, tier: sub.tier, srcSetId: sub.blob.id });
     }
   }
   if (edition === "1st" || edition === "unlimited") {
@@ -153,6 +155,50 @@ const median = (xs) => {
   const mid = Math.floor(s.length / 2);
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 };
+
+// "Ways to find this pack": sealed products in the same set that contain
+// booster packs. Pack counts are only stated where the product type has a
+// standard count (labeled estimates in the UI); collection boxes vary too
+// much, so those get no count rather than an invented one. Cases/displays
+// and multi-unit "Set of N" listings are excluded as bulk duplicates.
+function sealedWays(blob, sealed) {
+  const pub = blob.pub || "";
+  // Special sets whose ETBs hold 10 packs instead of the era standard.
+  const specialEtb = /crown zenith|hidden fates|shining fates|champion's path/i.test(blob.name || "");
+  const etbPacks = specialEtb ? 10 : pub >= "2023-03-01" ? 9 : 8;
+  const out = [];
+  for (const it of sealed) {
+    const n = it.n;
+    if (/Case|Display|\[Set of \d+\]/i.test(n)) continue;
+    let kind = null, packs = null;
+    const explicit = n.match(/(\d+)\s*(?:booster\s*)?packs?\b/i);
+    if (/Booster Box/i.test(n)) { kind = "Booster box"; packs = 36; }
+    else if (/Pokemon Center Elite Trainer Box|Elite Trainer Box Plus/i.test(n)) { kind = "Pokémon Center ETB"; packs = etbPacks + 2; }
+    else if (/Elite Trainer Box/i.test(n)) { kind = "Elite Trainer Box"; packs = etbPacks; }
+    else if (/Booster Bundle/i.test(n)) { kind = "Booster bundle"; packs = 6; }
+    else if (/Build & Battle Stadium/i.test(n)) { kind = "Build & Battle Stadium"; }
+    else if (/Build & Battle/i.test(n)) { kind = "Build & Battle Box"; packs = 4; }
+    else if (/Mini Tin/i.test(n)) { kind = "Mini tin"; packs = 2; }
+    else if (/\bTin\b/i.test(n)) { kind = "Tin"; }
+    else if (/3[ -]?Pack Blister|Three Pack Blister/i.test(n)) { kind = "3-pack blister"; packs = 3; }
+    else if (/Checklane|Single Pack Blister|Sleeved Booster/i.test(n)) { kind = "Sleeved / checklane pack"; packs = 1; }
+    else if (/Blister/i.test(n)) { kind = "Blister"; }
+    else if (/Ultra Premium Collection/i.test(n)) { kind = "Ultra Premium Collection"; }
+    else if (/Premium Collection|Special Collection|Pin Collection|Figure Collection|Collection Box|Collection$/i.test(n)) { kind = "Collection box"; }
+    else if (/Booster Pack/i.test(n)) { kind = "Single pack"; packs = 1; }
+    else continue;
+    if (explicit && kind !== "Single pack") packs = Number(explicit[1]);
+    out.push({
+      name: n, kind, productId: it.i,
+      price: r2(it.m), lowest: r2(it.l),
+      packs, perPack: packs && it.m ? r2(it.m / packs) : null,
+      thin: isThin(it),
+    });
+  }
+  out.sort((a, b) =>
+    (a.perPack ?? 1e9) - (b.perPack ?? 1e9) || (a.price ?? 1e9) - (b.price ?? 1e9));
+  return out.slice(0, 30);
+}
 
 // Compute every pack entry for one set blob. subsetBlobs: [{tier, blob}].
 export function packsForSet(blob, subsetBlobs = []) {
@@ -238,6 +284,7 @@ export function packsForSet(blob, subsetBlobs = []) {
       .map((c) => ({
         name: c.n, number: c.no, rarity: c.tier, printing: c.s,
         price: r2(c.m), lowest: r2(c.l), productId: c.i, thin: isThin(c),
+        setId: c.srcSetId ?? blob.id,
       }));
     const chase10 = r2(ranked.slice(0, 10).reduce((a, c) => a + clampVal(c), 0));
 
@@ -262,6 +309,8 @@ export function packsForSet(blob, subsetBlobs = []) {
       topHitProduct: hits[0]?.productId ?? null,
       hits, tiers,
       variants: variantsAll,
+      sealed: sealedWays(blob, sealed),
+      facts: factsFor(blob.name),
       notes: special.note ? [special.note] : [],
     });
   }
